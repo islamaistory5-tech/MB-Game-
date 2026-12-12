@@ -1,5 +1,5 @@
 
-name: Deploy MB Game
+name: MB Game APK Builder
 
 on:
   push:
@@ -12,16 +12,50 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
-
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-apk:
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare MB Game
+        run: |
+          mkdir -p www
+          cp index.html style.css game.js www/
+          cp -r assets www/
+          npm init -y
+          npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/cli@6.2.1
+          npx cap init "MB Game" "com.maruf.mbgame" --web-dir=www
+          npx cap add android
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload MB Game APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MB-Game-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy-pages:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,12 +65,11 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload MB Game
+      - name: Upload Website
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
-      - name: Deploy MB Game
-        id: deployment
+      - name: Deploy Website
         uses: actions/deploy-pages@v4
         
