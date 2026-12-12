@@ -13,14 +13,15 @@ permissions:
   id-token: write
 
 jobs:
+
   build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -31,43 +32,40 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Find MB Game Files
+      - name: Prepare MB Game
         run: |
-          INDEX_FILE=$(find . -type f -name index.html \
-            -not -path './.git/*' \
-            -not -path './node_modules/*' | head -n 1)
-
-          if [ -z "$INDEX_FILE" ]; then
-            echo "ERROR: index.html not found"
-            exit 1
-          fi
-
-          SOURCE_DIR=$(dirname "$INDEX_FILE")
-
-          test -f "$SOURCE_DIR/style.css"
-          test -f "$SOURCE_DIR/game.js"
-          test -d "$SOURCE_DIR/assets"
+          test -f index.html
+          test -f style.css
+          test -f game.js
 
           mkdir -p www
-          cp -r "$SOURCE_DIR"/. www/
 
-          echo "Game files found successfully!"
+          cp index.html style.css game.js www/
 
-      - name: Prepare Capacitor
+          if [ -d assets ]; then
+            cp -r assets www/
+          fi
+
+      - name: Install Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/cli@6.2.1
+          npm install @capacitor/core@6.2.1
+          npm install @capacitor/cli@6.2.1
+          npm install @capacitor/android@6.2.1
 
+      - name: Create Android Project
+        run: |
           npx cap init "MB Game" "com.maruf.mbgame" --web-dir=www
           npx cap add android
+          npx cap sync android
 
-      - name: Build Android APK
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload MB Game APK
+      - name: Upload MB Game APK ZIP
         uses: actions/upload-artifact@v4
         with:
           name: MB-Game-APK
@@ -82,27 +80,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find Website
-        run: |
-          INDEX_FILE=$(find . -type f -name index.html \
-            -not -path './.git/*' \
-            -not -path './node_modules/*' | head -n 1)
-
-          if [ -z "$INDEX_FILE" ]; then
-            echo "index.html not found"
-            exit 1
-          fi
-
-          echo "PAGES_DIR=$(dirname "$INDEX_FILE")" >> "$GITHUB_ENV"
-
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ env.PAGES_DIR }}
+          path: .
 
-      - name: Deploy Website
+      - name: Deploy MB Game
         uses: actions/deploy-pages@v4
         
