@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#071526">
+  <meta name="description" content="MB Game — an endless fantasy adventure.">
+  <title>MB Game — Adventure</title>
+  <link rel="icon" type="image/png" href="assets/mb-game-logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><img src="assets/mb-game-logo.png" alt="MB Game logo"><div><strong>MB GAME</strong><small>ENDLESS ADVENTURE</small></div></div>
+      <div class="stats">
+        <div><span>LEVEL</span><b id="level">1</b></div>
+        <div><span>GEMS</span><b id="gems">0</b></div>
+        <div><span>SCORE</span><b id="score">0</b></div>
+      </div>
+    </header>
+    <section class="game-wrap">
+      <canvas id="game" aria-label="MB Game adventure game"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <img class="panel-logo" src="assets/mb-game-logo.png" alt="MB Game">
+          <p class="eyebrow">YOUR JOURNEY BEGINS</p>
+          <h1 id="panel-title">Enter the Lost Kingdom</h1>
+          <p id="panel-text">Run, jump, collect gems and survive an ever-changing world. Every level gets more challenging.</p>
+          <button id="start-btn">START ADVENTURE</button>
+          <small>Keyboard: A / D or ← / → to move · Space / ↑ to jump</small>
+        </div>
+      </div>
+      <div class="pause-tag" id="pause-tag" hidden>PAUSED</div>
+    </section>
+    <nav class="touch-controls" aria-label="Touch controls">
+      <button id="left-btn" aria-label="Move left">◀</button>
+      <button id="jump-btn" class="jump" aria-label="Jump">JUMP</button>
+      <button id="right-btn" aria-label="Move right">▶</button>
+    </nav>
+    <footer><span>MB GAME</span><span>Explore • Collect • Survive</span><button id="pause-btn">Ⅱ PAUSE</button></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
