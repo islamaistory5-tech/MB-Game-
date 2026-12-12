@@ -3,8 +3,7 @@ name: MB Game APK Builder
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,15 +12,14 @@ permissions:
   id-token: write
 
 jobs:
-
   build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -30,64 +28,33 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Prepare MB Game
         run: |
           test -f index.html
           test -f style.css
           test -f game.js
-
           mkdir -p www
-
-          cp index.html style.css game.js www/
-
-          if [ -d assets ]; then
-            cp -r assets www/
-          fi
+          cp index.html style.css game.js manifest.json www/
+          cp -r assets www/assets
 
       - name: Install Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core@6.2.1
-          npm install @capacitor/cli@6.2.1
-          npm install @capacitor/android@6.2.1
+          npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/cli@6.2.1
 
-      - name: Create Android Project
+      - name: Build Android
         run: |
           npx cap init "MB Game" "com.maruf.mbgame" --web-dir=www
           npx cap add android
-          npx cap sync android
-
-      - name: Build APK
-        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload MB Game APK ZIP
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MB-Game-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-
-  deploy-pages:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Deploy MB Game
-        uses: actions/deploy-pages@v4
-        
+          
