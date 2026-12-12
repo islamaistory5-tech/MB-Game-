@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build-apk:
@@ -35,24 +33,34 @@ jobs:
           test -f index.html
           test -f style.css
           test -f game.js
+
           mkdir -p www
-          cp index.html style.css game.js manifest.json www/
-          cp -r assets www/assets
+
+          cp index.html style.css game.js www/
+
+          if [ -f manifest.json ]; then
+            cp manifest.json www/
+          fi
+
+          if [ -d assets ]; then
+            cp -r assets www/assets
+          fi
 
       - name: Install Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/cli@6.2.1
 
-      - name: Build Android
+      - name: Build Android APK
         run: |
           npx cap init "MB Game" "com.maruf.mbgame" --web-dir=www
           npx cap add android
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload MB Game APK
         uses: actions/upload-artifact@v4
         with:
           name: MB-Game-APK
