@@ -31,13 +31,33 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Prepare MB Game
+      - name: Find MB Game Files
         run: |
+          INDEX_FILE=$(find . -type f -name index.html \
+            -not -path './.git/*' \
+            -not -path './node_modules/*' | head -n 1)
+
+          if [ -z "$INDEX_FILE" ]; then
+            echo "ERROR: index.html not found"
+            exit 1
+          fi
+
+          SOURCE_DIR=$(dirname "$INDEX_FILE")
+
+          test -f "$SOURCE_DIR/style.css"
+          test -f "$SOURCE_DIR/game.js"
+          test -d "$SOURCE_DIR/assets"
+
           mkdir -p www
-          cp index.html style.css game.js www/
-          cp -r assets www/
+          cp -r "$SOURCE_DIR"/. www/
+
+          echo "Game files found successfully!"
+
+      - name: Prepare Capacitor
+        run: |
           npm init -y
           npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1 @capacitor/cli@6.2.1
+
           npx cap init "MB Game" "com.maruf.mbgame" --web-dir=www
           npx cap add android
 
@@ -62,13 +82,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Find Website
+        run: |
+          INDEX_FILE=$(find . -type f -name index.html \
+            -not -path './.git/*' \
+            -not -path './node_modules/*' | head -n 1)
+
+          if [ -z "$INDEX_FILE" ]; then
+            echo "index.html not found"
+            exit 1
+          fi
+
+          echo "PAGES_DIR=$(dirname "$INDEX_FILE")" >> "$GITHUB_ENV"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ env.PAGES_DIR }}
 
       - name: Deploy Website
         uses: actions/deploy-pages@v4
